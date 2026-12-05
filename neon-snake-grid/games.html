@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>More Games by AiSiFun</title>
+  <meta name="description" content="Find puzzle and card games from AiSiFun in your Android store.">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #100d1d; color: #f5efff; }
+    body { margin: 0; }
+    main { max-width: 44rem; margin: auto; padding: 2.75rem 1.25rem 3rem; }
+    h1 { margin: 0 0 1rem; font-size: clamp(1.65rem, 6vw, 2.5rem); }
+    p { color: #c1b6d9; }
+    ul { padding: 0; list-style: none; display: grid; gap: .55rem; margin: 1.5rem 0; }
+    li a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; padding: .45rem 1rem; border: 1px solid #51416d; border-radius: .6rem; color: #f5efff; background: #1e1731; text-decoration: none; }
+    li a:hover, li a:focus-visible { border-color: #87f7db; }
+    a { color: #87f7db; }
+    li a span + span { color: #bdb0d5; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>More Games by AiSiFun</h1>
+    <p id="store">Choose a game to open its store page.</p>
+    <ul id="games"></ul>
+    <noscript><p><a href="https://play.google.com/store/apps/dev?id=9188891371563605711">AiSiFun on Google Play</a></p></noscript>
+    <a href="privacy.html">Privacy policy</a>
+  </main>
+  <script>
+    const query = new URLSearchParams(window.location.search);
+    const galaxy = query.get('store') === 'galaxy';
+    const from = query.get('from');
+    const store = galaxy ? 'Galaxy Store' : 'Google Play';
+    const games = [
+      ['STACKORA', 'com.aisifun.stackora'],
+      ['BOLTORY', 'com.aisifun.screwworkshop'],
+      ['Xianting Cards', 'com.aisifun.doudizhu'],
+      ['Jigsaw Moments', 'com.aisifun.jigsawworkshop'],
+      ['AisiColor: Paint by Number', 'com.aisifun.happycolor'],
+      ['Tile & Tide', 'com.aisfun.tileandtide'],
+    ];
+    document.getElementById('store').textContent = 'Choose a game to open its page on ' + store + '.';
+    const list = document.getElementById('games');
+    for (const [name, packageName] of games) {
+      if (packageName === from) continue;
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const title = document.createElement('span');
+      const destination = document.createElement('span');
+      link.href = galaxy ? 'https://galaxystore.samsung.com/detail/' + packageName
+        : 'https://play.google.com/store/apps/details?id=' + packageName;
+      title.textContent = name;
+      destination.textContent = store;
+      link.append(title, destination);
+      item.append(link);
+      list.append(item);
+    }
+  </script>
+</body>
+</html>

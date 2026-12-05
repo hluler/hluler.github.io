@@ -11,60 +11,82 @@
     main { max-width: 44rem; margin: auto; padding: 2.75rem 1.25rem 3rem; }
     h1 { margin: 0 0 1rem; font-size: clamp(1.65rem, 6vw, 2.5rem); }
     p { color: #c1b6d9; }
-    ul { padding: 0; list-style: none; display: grid; gap: .55rem; margin: 1.5rem 0; }
-    li a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; padding: .45rem 1rem; border: 1px solid #51416d; border-radius: .6rem; color: #f5efff; background: #1e1731; text-decoration: none; }
-    li a:hover, li a:focus-visible { border-color: #87f7db; }
+    ul { padding: 0; list-style: none; display: grid; gap: .65rem; margin: 1.5rem 0; }
+    li { padding: .75rem; border: 1px solid #51416d; border-radius: .75rem; background: #1e1731; }
+    .game { display: flex; align-items: center; gap: .75rem; }
+    .app-icon { inline-size: 3rem; block-size: 3rem; border-radius: .65rem; object-fit: cover; }
+    .stores { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .55rem; }
+    .stores a { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 48px; padding: 0 .65rem; border: 1px solid #655781; border-radius: .55rem; color: #f5efff; text-decoration: none; }
+    .stores a:hover, .stores a:focus-visible { border-color: #87f7db; }
+    .stores img { inline-size: 6.4rem; block-size: 2.1rem; object-fit: contain; }
+    .stores .store-galaxy img { inline-size: 1.55rem; block-size: 1.55rem; }
     a { color: #87f7db; }
-    li a span + span { color: #bdb0d5; white-space: nowrap; }
   </style>
 </head>
 <body>
   <main>
     <h1>More Games by AiSiFun</h1>
-    <p id="store">Choose a game to open its store page.</p>
+    <p>Open a game's page on Google Play or Galaxy Store.</p>
     <ul id="games"></ul>
-    <noscript><p><a href="https://play.google.com/store/apps/dev?id=9188891371563605711">AiSiFun on Google Play</a></p></noscript>
     <a href="privacy.html">Privacy policy</a>
   </main>
   <script>
     const query = new URLSearchParams(window.location.search);
-    const galaxy = query.get('store') === 'galaxy';
     const from = query.get('from');
-    const store = galaxy ? 'Galaxy Store' : 'Google Play';
+    const storeOrder = query.get('store') === 'galaxy' ? ['galaxy', 'play'] : ['play', 'galaxy'];
+    const stores = {
+      play: { name: 'Google Play', url: 'https://play.google.com/store/apps/details?id=' },
+      galaxy: { name: 'Galaxy Store', url: 'https://galaxystore.samsung.com/detail/' },
+    };
     const games = [
-      ['STACKORA', 'com.aisifun.stackora'],
-      ['BOLTORY', 'com.aisifun.screwworkshop'],
-      ['Xianting Cards', 'com.aisifun.doudizhu'],
-      ['Jigsaw Moments', 'com.aisifun.jigsawworkshop'],
-      ['AisiColor: Paint by Number', 'com.aisifun.happycolor'],
-      ['Tile & Tide', 'com.aisfun.tileandtide'],
+      ['STACKORA', 'com.aisifun.stackora', 'stackora'],
+      ['BOLTORY', 'com.aisifun.screwworkshop', 'boltory'],
+      ['Xianting Cards', 'com.aisifun.doudizhu', 'xianting-cards'],
+      ['Jigsaw Moments', 'com.aisifun.jigsawworkshop', 'jigsaw-moments'],
+      ['AisiColor: Paint by Number', 'com.aisifun.happycolor', 'aisicolor'],
+      ['Tile & Tide', 'com.aisfun.tileandtide', 'tile-and-tide'],
     ];
-    document.getElementById('store').textContent = 'Choose a game to open its page on ' + store + '.';
     const list = document.getElementById('games');
     if (from !== 'com.aisifun.neonsnakepuzzle') {
       const preview = document.createElement('li');
       const previewLink = document.createElement('a');
-      const previewTitle = document.createElement('span');
-      const previewLabel = document.createElement('span');
+      const previewIcon = document.createElement('img');
+      previewIcon.className = 'app-icon';
+      previewIcon.src = 'matrix/neon-snake-grid.png';
+      previewIcon.alt = '';
       previewLink.href = 'index.html';
-      previewTitle.textContent = 'Neon Snake Grid';
-      previewLabel.textContent = 'Game details';
-      previewLink.append(previewTitle, previewLabel);
+      previewLink.className = 'game';
+      previewLink.append(previewIcon, 'Neon Snake Grid');
       preview.append(previewLink);
       list.append(preview);
     }
-    for (const [name, packageName] of games) {
+    for (const [name, packageName, icon] of games) {
       if (packageName === from) continue;
       const item = document.createElement('li');
-      const link = document.createElement('a');
-      const title = document.createElement('span');
-      const destination = document.createElement('span');
-      link.href = galaxy ? 'https://galaxystore.samsung.com/detail/' + packageName
-        : 'https://play.google.com/store/apps/details?id=' + packageName;
+      const heading = document.createElement('div');
+      heading.className = 'game';
+      const appIcon = document.createElement('img');
+      appIcon.className = 'app-icon';
+      appIcon.src = 'matrix/matrix-' + icon + '.png';
+      appIcon.alt = '';
+      const title = document.createElement('strong');
       title.textContent = name;
-      destination.textContent = store;
-      link.append(title, destination);
-      item.append(link);
+      heading.append(appIcon, title);
+      const links = document.createElement('div');
+      links.className = 'stores';
+      for (const key of storeOrder) {
+        const link = document.createElement('a');
+        const storeIcon = document.createElement('img');
+        link.className = 'store-' + key;
+        storeIcon.src = 'matrix/matrix-store-' + key + '.png';
+        storeIcon.alt = key === 'play' ? stores[key].name : '';
+        link.href = stores[key].url + packageName;
+        link.setAttribute('aria-label', name + ' on ' + stores[key].name);
+        link.append(storeIcon);
+        if (key === 'galaxy') link.append(stores[key].name);
+        links.append(link);
+      }
+      item.append(heading, links);
       list.append(item);
     }
   </script>

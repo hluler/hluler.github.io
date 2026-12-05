@@ -41,6 +41,18 @@
     ];
     document.getElementById('store').textContent = 'Choose a game to open its page on ' + store + '.';
     const list = document.getElementById('games');
+    if (from !== 'com.aisifun.neonsnakepuzzle') {
+      const preview = document.createElement('li');
+      const previewLink = document.createElement('a');
+      const previewTitle = document.createElement('span');
+      const previewLabel = document.createElement('span');
+      previewLink.href = 'index.html';
+      previewTitle.textContent = 'Neon Snake Grid';
+      previewLabel.textContent = 'Game details';
+      previewLink.append(previewTitle, previewLabel);
+      preview.append(previewLink);
+      list.append(preview);
+    }
     for (const [name, packageName] of games) {
       if (packageName === from) continue;
       const item = document.createElement('li');
